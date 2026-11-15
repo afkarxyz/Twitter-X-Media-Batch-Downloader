@@ -37,7 +37,6 @@ use crate::updates::checks as update_checks;
 use crate::updates::dependencies as dependency_updates;
 use crate::updates::ffmpeg as ffmpeg_setup;
 use crate::updates::worker as xtractor_worker;
-use crate::updates::xtractor as xtractor_update;
 use std::{
     path::PathBuf,
     sync::{
@@ -92,7 +91,6 @@ pub async fn run() -> Result<(), crate::ui::runtime::PlatformError> {
     remote_images::register(&app);
     let _storage_monitor = storage::register(&app);
     ffmpeg_setup::register(&app);
-    xtractor_update::register(&app);
     update_checks::register(&app);
     dependency_updates::register(&app);
     app.set_proxy_url(settings.proxy_url.clone());
@@ -220,7 +218,7 @@ pub async fn run() -> Result<(), crate::ui::runtime::PlatformError> {
         app.on_download_profile_image(move |kind| {
             let Some(app) = ui.upgrade() else { return };
             if app.get_is_busy()
-                || (app.get_xtractor_busy() || app.get_tool_update_busy())
+                || app.get_tool_update_busy()
                 || !matches!(kind.as_str(), "avatar" | "banner")
             {
                 return;
@@ -481,7 +479,6 @@ pub async fn run() -> Result<(), crate::ui::runtime::PlatformError> {
             if app.get_is_busy()
                 || app.get_history_busy()
                 || app.get_auth_check_busy()
-                || app.get_xtractor_busy()
                 || app.get_tool_update_busy()
             {
                 return;
@@ -589,7 +586,6 @@ pub async fn run() -> Result<(), crate::ui::runtime::PlatformError> {
             if app.get_is_busy()
                 || app.get_history_busy()
                 || app.get_auth_check_busy()
-                || app.get_xtractor_busy()
                 || app.get_tool_update_busy()
             {
                 return;
@@ -713,7 +709,7 @@ pub async fn run() -> Result<(), crate::ui::runtime::PlatformError> {
         let history_filter = history_filter.clone();
         app.on_start_downloads(move |kind| {
             let Some(app) = ui.upgrade() else { return };
-            if app.get_is_busy() || (app.get_xtractor_busy() || app.get_tool_update_busy()) {
+            if app.get_is_busy() || app.get_tool_update_busy() {
                 return;
             }
             let prepared = backend.lock().unwrap().prepared_download;
@@ -885,7 +881,7 @@ pub async fn run() -> Result<(), crate::ui::runtime::PlatformError> {
         let history_filter = history_filter.clone();
         app.on_download_selected_media(move |media_index| {
             let Some(app) = ui.upgrade() else { return };
-            if app.get_is_busy() || (app.get_xtractor_busy() || app.get_tool_update_busy()) {
+            if app.get_is_busy() || app.get_tool_update_busy() {
                 return;
             }
             let needs_prepare = {
@@ -1261,7 +1257,7 @@ pub async fn run() -> Result<(), crate::ui::runtime::PlatformError> {
                 || app.get_is_busy()
                 || app.get_ffmpeg_busy()
                 || app.get_history_busy()
-                || (app.get_xtractor_busy() || app.get_tool_update_busy())
+                || app.get_tool_update_busy()
             {
                 return;
             }

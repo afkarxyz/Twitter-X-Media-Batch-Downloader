@@ -11,11 +11,6 @@ use rusqlite::{
 };
 
 pub const APP_DIR: &str = ".twitterxmediabatchdownloader";
-pub const XTRACTOR_BINARY: &str = if cfg!(windows) {
-    "xtractor.exe"
-} else {
-    "xtractor"
-};
 const MIGRATION_MARKER: &str = ".portable-migration-v1";
 
 /// Folder name for a macOS app installed in Applications, under Application Support and Downloads.

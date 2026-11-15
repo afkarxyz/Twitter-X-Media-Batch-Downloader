@@ -6,6 +6,11 @@ rust-version = "1.98"
 description = "Downloads original-quality images and videos from Twitter/X accounts."
 license = "GPL-3.0-only"
 
+# `cargo build` at the root still builds only the app; xtask holds the
+# release packaging tools and runs with `cargo xtask <command>`.
+[workspace]
+members = ["xtask"]
+
 [package.metadata.cargo-shear]
 # winit is listed for its Adwaita window frame feature on Linux and never imported.
 ignored = ["winit"]
@@ -27,7 +32,7 @@ fastframe-shell = { git = "https://github.com/crmne/fastframe", tag = "v0.17.0" 
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "process", "io-util", "fs", "time", "sync", "net"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
-reqwest = { version = "0.13.5", features = ["stream", "socks"] }
+reqwest = { version = "0.13.5", features = ["stream", "socks", "json", "query", "cookies", "gzip", "brotli", "deflate"] }
 futures-util = "0.3.34"
 flate2 = "1.1.11"
 dirs = "7.0"
@@ -43,6 +48,11 @@ hex = "0.4.3"
 rusqlite = { version = "0.41.1", features = ["bundled", "backup"] }
 image = { version = "0.25.10", default-features = false, features = ["png", "jpeg", "webp"] }
 linkify = "0.11"
+# In-process X/Twitter extractor (formerly the external xtractor binary).
+base64 = "0.22.1"
+rand = "0.9.2"
+regex = "1.12"
+url = "2.5"
 
 [target.'cfg(windows)'.dependencies]
 bytemuck = "1.25.2"

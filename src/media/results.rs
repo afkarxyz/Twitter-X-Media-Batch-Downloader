@@ -259,9 +259,7 @@ pub fn register(app: &AppWindow) {
     let ui = app.as_weak();
     selection.on_toggle(move |index| {
         let Some(app) = ui.upgrade() else { return };
-        if app.get_is_busy()
-            || app.get_xtractor_busy()
-            || find(&app.get_media_items(), index).is_none()
+        if app.get_is_busy()            || find(&app.get_media_items(), index).is_none()
         {
             return;
         }
@@ -276,7 +274,7 @@ pub fn register(app: &AppWindow) {
     // Adds every selectable item between two positions of the displayed rows.
     selection.on_select_range(move |rows, from, to| {
         let Some(app) = ui.upgrade() else { return };
-        if app.get_is_busy() || app.get_xtractor_busy() {
+        if app.get_is_busy() {
             return;
         }
         let selection = app.global::<MediaSelection>();
@@ -291,7 +289,7 @@ pub fn register(app: &AppWindow) {
     let ui = app.as_weak();
     selection.on_toggle_filter(move |kind| {
         let Some(app) = ui.upgrade() else { return };
-        if app.get_is_busy() || app.get_xtractor_busy() {
+        if app.get_is_busy() {
             return;
         }
         let items = app.get_media_items();

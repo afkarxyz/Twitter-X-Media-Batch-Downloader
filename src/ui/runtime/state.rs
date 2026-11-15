@@ -358,15 +358,6 @@ pub struct AppWindowData {
     pub storage_files: i32,
     pub storage_ready: bool,
     pub ffmpeg_busy: bool,
-    pub xtractor_busy: bool,
-    pub xtractor_installed: bool,
-    pub xtractor_setup_required: bool,
-    pub xtractor_version: String,
-    pub xtractor_latest: String,
-    pub xtractor_update_available: bool,
-    pub xtractor_status: String,
-    pub xtractor_progress: f32,
-    pub xtractor_detail: String,
     pub ffmpeg_ready: bool,
     pub ffmpeg_status: String,
     pub ffmpeg_progress: f32,
@@ -443,8 +434,6 @@ pub struct AppWindowData {
     pub refresh_storage: Handler<dyn Fn()>,
     pub copy_address: Handler<dyn Fn(String)>,
     pub ensure_ffmpeg: Handler<dyn Fn()>,
-    pub check_xtractor_update: Handler<dyn Fn()>,
-    pub update_xtractor: Handler<dyn Fn()>,
 }
 impl Default for AppWindowData {
     fn default() -> Self {
@@ -618,15 +607,6 @@ impl Default for AppWindowData {
             storage_files: 0,
             storage_ready: false,
             ffmpeg_busy: false,
-            xtractor_busy: false,
-            xtractor_installed: false,
-            xtractor_setup_required: false,
-            xtractor_version: "".into(),
-            xtractor_latest: "".into(),
-            xtractor_update_available: false,
-            xtractor_status: "".into(),
-            xtractor_progress: 0.0,
-            xtractor_detail: "".into(),
             ffmpeg_ready: false,
             ffmpeg_status: "".into(),
             ffmpeg_progress: 0.0,
@@ -703,8 +683,6 @@ impl Default for AppWindowData {
             refresh_storage: None,
             copy_address: None,
             ensure_ffmpeg: None,
-            check_xtractor_update: None,
-            update_xtractor: None,
         }
     }
 }
@@ -1846,60 +1824,6 @@ impl AppWindow {
     pub fn set_ffmpeg_busy(&self, value: bool) {
         self.state.borrow_mut().appwindow.ffmpeg_busy = value;
     }
-    pub fn get_xtractor_busy(&self) -> bool {
-        self.state.borrow().appwindow.xtractor_busy
-    }
-    pub fn set_xtractor_busy(&self, value: bool) {
-        self.state.borrow_mut().appwindow.xtractor_busy = value;
-    }
-    pub fn get_xtractor_installed(&self) -> bool {
-        self.state.borrow().appwindow.xtractor_installed
-    }
-    pub fn get_xtractor_setup_required(&self) -> bool {
-        self.state.borrow().appwindow.xtractor_setup_required
-    }
-    pub fn set_xtractor_setup_required(&self, value: bool) {
-        self.state.borrow_mut().appwindow.xtractor_setup_required = value;
-    }
-    pub fn set_xtractor_installed(&self, value: bool) {
-        self.state.borrow_mut().appwindow.xtractor_installed = value;
-    }
-    pub fn get_xtractor_version(&self) -> String {
-        self.state.borrow().appwindow.xtractor_version.clone()
-    }
-    pub fn set_xtractor_version(&self, value: String) {
-        self.state.borrow_mut().appwindow.xtractor_version = value.clone();
-    }
-    pub fn get_xtractor_latest(&self) -> String {
-        self.state.borrow().appwindow.xtractor_latest.clone()
-    }
-    pub fn set_xtractor_latest(&self, value: String) {
-        self.state.borrow_mut().appwindow.xtractor_latest = value.clone();
-    }
-    pub fn get_xtractor_update_available(&self) -> bool {
-        self.state.borrow().appwindow.xtractor_update_available
-    }
-    pub fn set_xtractor_update_available(&self, value: bool) {
-        self.state.borrow_mut().appwindow.xtractor_update_available = value;
-    }
-    pub fn get_xtractor_status(&self) -> String {
-        self.state.borrow().appwindow.xtractor_status.clone()
-    }
-    pub fn set_xtractor_status(&self, value: String) {
-        self.state.borrow_mut().appwindow.xtractor_status = value.clone();
-    }
-    pub fn get_xtractor_progress(&self) -> f32 {
-        self.state.borrow().appwindow.xtractor_progress
-    }
-    pub fn set_xtractor_progress(&self, value: f32) {
-        self.state.borrow_mut().appwindow.xtractor_progress = value;
-    }
-    pub fn get_xtractor_detail(&self) -> String {
-        self.state.borrow().appwindow.xtractor_detail.clone()
-    }
-    pub fn set_xtractor_detail(&self, value: String) {
-        self.state.borrow_mut().appwindow.xtractor_detail = value.clone();
-    }
     pub fn get_ffmpeg_ready(&self) -> bool {
         self.state.borrow().appwindow.ffmpeg_ready
     }
@@ -2476,20 +2400,6 @@ impl AppWindow {
     }
     pub fn invoke_ensure_ffmpeg(&self) {
         let callback = self.state.borrow().appwindow.ensure_ffmpeg.clone();
-        callback.map(|callback| callback()).unwrap_or_default()
-    }
-    pub fn on_check_xtractor_update(&self, callback: impl Fn() + 'static) {
-        self.state.borrow_mut().appwindow.check_xtractor_update = Some(Rc::new(callback));
-    }
-    pub fn invoke_check_xtractor_update(&self) {
-        let callback = self.state.borrow().appwindow.check_xtractor_update.clone();
-        callback.map(|callback| callback()).unwrap_or_default()
-    }
-    pub fn on_update_xtractor(&self, callback: impl Fn() + 'static) {
-        self.state.borrow_mut().appwindow.update_xtractor = Some(Rc::new(callback));
-    }
-    pub fn invoke_update_xtractor(&self) {
-        let callback = self.state.borrow().appwindow.update_xtractor.clone();
         callback.map(|callback| callback()).unwrap_or_default()
     }
 }

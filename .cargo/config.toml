@@ -1,3 +1,7 @@
+[alias]
+# Release packaging tools: cargo xtask help
+xtask = "run --locked --package xtask --"
+
 [env]
 # The runtime has one process-wide UI queue. Parallel tests can consume events
 # belonging to another test's thread-local window, so run the harness serially.

@@ -61,23 +61,6 @@ fn with_proxy(proxy: Option<Url>) -> ClientBuilder {
 pub fn builder() -> ClientBuilder {
     with_proxy(PROXY.lock().unwrap().clone())
 }
-pub fn apply_child(command: &mut tokio::process::Command) {
-    if let Some(proxy) = PROXY.lock().unwrap().as_ref() {
-        for name in [
-            "HTTP_PROXY",
-            "HTTPS_PROXY",
-            "ALL_PROXY",
-            "http_proxy",
-            "https_proxy",
-            "all_proxy",
-        ] {
-            command.env(name, proxy.as_str());
-        }
-        for name in ["NO_PROXY", "no_proxy"] {
-            command.env(name, "localhost,127.0.0.1,::1");
-        }
-    }
-}
 #[cfg(test)]
 mod tests {
     use super::*;

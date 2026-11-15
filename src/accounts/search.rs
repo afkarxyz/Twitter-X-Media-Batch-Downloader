@@ -148,9 +148,7 @@ pub fn register(app: &AppWindow) {
             || app.get_auth_check_busy()
             || app.get_is_busy()
             || app.get_history_busy()
-            || app.get_tool_update_busy()
-            || app.get_xtractor_busy()
-        {
+            || app.get_tool_update_busy()        {
             return;
         }
         let query = match query(&input) {
@@ -209,22 +207,12 @@ pub fn register(app: &AppWindow) {
         let ui = ui.clone();
         tokio::spawn(async move {
             let result = async {
-                let executable =
-                    crate::updates::xtractor::ensure_installed(Some(ui.clone())).await?;
                 crate::fetch::retry::page(
                     ui.clone(),
                     cancel.clone(),
                     &mut options.auth_token.clone(),
                     false,
-                    |_| {
-                        downloader::run_xtractor_page(
-                            &executable,
-                            &options,
-                            20,
-                            &cursor,
-                            cancel.clone(),
-                        )
-                    },
+                    |_| downloader::run_xtractor_page(&options, 20, &cursor, cancel.clone()),
                 )
                 .await
             }

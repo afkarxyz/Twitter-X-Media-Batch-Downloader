@@ -139,7 +139,7 @@ jobs:
       - name: Package macOS disk image
         if: runner.os == 'macOS'
         run: |
-          python3 -B -m unittest discover -s packaging/macos -p 'test_*.py'
+          cargo test --locked --package xtask
           staging="$RUNNER_TEMP/dmg"
           app="$staging/$BIN.app"
           mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
@@ -165,7 +165,7 @@ jobs:
           </plist>
           EOF
           mkdir -p "$RUNNER_TEMP/native-icons"
-          python3 packaging/macos/macos_icons.py "$app/Contents/Resources" "$RUNNER_TEMP/native-icons" "$app/Contents/Info.plist"
+          cargo xtask macos-icons "$app/Contents/Resources" "$RUNNER_TEMP/native-icons" "$app/Contents/Info.plist"
           plutil -lint "$app/Contents/Info.plist"
 
           # Ad-hoc signature: Apple Silicon refuses to run unsigned code.
@@ -175,9 +175,7 @@ jobs:
           # In Applications the app uses Application Support and ~/Downloads;
           # anywhere else it stays portable beside the .app.
           mkdir -p out
-          python3 -m venv "$RUNNER_TEMP/dmg-venv"
-          "$RUNNER_TEMP/dmg-venv/bin/python" -m pip install --require-hashes -r packaging/macos/requirements.txt
-          "$RUNNER_TEMP/dmg-venv/bin/python" packaging/macos/macos_dmg.py "$app" "out/${{ matrix.asset }}"
+          cargo xtask macos-dmg "$app" "out/${{ matrix.asset }}"
 
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v4

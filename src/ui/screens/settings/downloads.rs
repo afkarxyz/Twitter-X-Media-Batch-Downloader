@@ -88,7 +88,7 @@ impl Desktop {
                 get_retweets_index,
                 set_retweets_index,
                 "Retweets",
-                "Choose whether xtractor skips or includes reposts.",
+                "Choose whether the extractor skips or includes reposts.",
                 ["Skip", "Include"],
                 true
             );

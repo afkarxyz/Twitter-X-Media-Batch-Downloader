@@ -359,9 +359,7 @@ fn busy(app: &AppWindow) -> bool {
         || app.get_history_busy()
         || app.get_batch_running()
         || app.get_tool_update_busy()
-        || app.get_ffmpeg_busy()
-        || app.get_xtractor_busy()
-}
+        || app.get_ffmpeg_busy()}
 #[cfg(test)]
 mod tests {
     use super::*;

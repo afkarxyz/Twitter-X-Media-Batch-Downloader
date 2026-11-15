@@ -238,9 +238,7 @@ fn busy(app: &AppWindow) -> bool {
     app.get_is_busy()
         || app.get_auth_check_busy()
         || app.get_account_search_busy()
-        || app.get_history_busy()
-        || app.get_xtractor_busy()
-        || app.get_tool_update_busy()
+        || app.get_history_busy()        || app.get_tool_update_busy()
 }
 pub fn register(app: &AppWindow) {
     register_with_writer(app, crate::download::engine::save_settings);
@@ -249,10 +247,8 @@ pub(crate) fn register_with_writer(
     app: &AppWindow,
     write: impl Fn(AppSettings) -> bool + Send + Sync + 'static,
 ) {
-    let ui = app.as_weak();
     register_with_services(app, write, move |token| {
-        let ui = ui.clone();
-        Box::pin(async move { check(&token, Some(ui)).await })
+        Box::pin(async move { check(&token).await })
     });
 }
 pub(crate) type CheckFuture =
@@ -398,7 +394,7 @@ fn verdict(error: &str) -> &'static str {
         "unknown"
     }
 }
-async fn check(token: &str, ui: Option<crate::ui::runtime::Weak<AppWindow>>) -> Validation {
+async fn check(token: &str) -> Validation {
     let mut result = Validation {
         checked_at: now(),
         ..Default::default()
@@ -423,15 +419,8 @@ async fn check(token: &str, ui: Option<crate::ui::runtime::Weak<AppWindow>>) -> 
         refresh_boundary: Default::default(),
     };
     let cancel = Arc::new(AtomicBool::new(false));
-    let path = match crate::updates::xtractor::ensure_installed(ui).await {
-        Ok(path) => path,
-        Err(_) => {
-            result.status = "retryable".into();
-            return result;
-        }
-    };
     let operation = async {
-        crate::download::engine::run_xtractor_page(&path, &options, 1, "", cancel.clone()).await
+        crate::download::engine::run_xtractor_page(&options, 1, "", cancel.clone()).await
     };
     match tokio::time::timeout(std::time::Duration::from_secs(45), operation).await {
         Ok(Ok(data)) => {
@@ -524,10 +513,10 @@ mod tests {
             !settings.auth_token.is_empty(),
             "No saved token available for live verification"
         );
-        let positive = check(&settings.auth_token, None).await;
+        let positive = check(&settings.auth_token).await;
         assert_eq!(positive.status, "valid");
         assert!(!positive.username.is_empty());
-        let negative = check(&"0".repeat(40), None).await;
+        let negative = check(&"0".repeat(40)).await;
         assert_eq!(negative.status, "invalid");
         crate::updates::worker::shutdown().await;
     }

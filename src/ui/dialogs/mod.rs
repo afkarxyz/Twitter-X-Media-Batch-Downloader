@@ -3,7 +3,6 @@ pub(in crate::ui) mod fetch_options;
 pub(in crate::ui) mod preview;
 pub(in crate::ui) mod preview_canvas;
 pub(in crate::ui) mod profile_preview;
-pub(in crate::ui) mod xtractor_setup;
 use crate::ui::components::dialog::child;
 use crate::ui::components::dropdown::SelectOptions;
 use crate::ui::*;

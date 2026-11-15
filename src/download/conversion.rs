@@ -291,9 +291,7 @@ pub(crate) fn register_with_persistence(
         };
         if app.get_is_busy()
             || app.get_history_busy()
-            || app.get_ffmpeg_busy()
-            || app.get_xtractor_busy()
-        {
+            || app.get_ffmpeg_busy()        {
             return;
         }
         let id = app.get_download_batch_id();

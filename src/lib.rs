@@ -1,6 +1,7 @@
 pub(crate) mod accounts;
 pub(crate) mod app;
 pub(crate) mod download;
+pub(crate) mod extractor;
 pub(crate) mod fetch;
 pub(crate) mod history;
 pub(crate) mod i18n;

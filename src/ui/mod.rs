@@ -365,7 +365,6 @@ impl Desktop {
         self.app.get_is_busy()
             || (self.app.get_selected_tab() == crate::library::TAB
                 && !self.app.get_library().job.is_empty())
-            || self.app.get_xtractor_busy()
             || self.app.get_tool_update_busy()
             || self.app.get_history_busy()
             || self.app.get_ffmpeg_busy()
@@ -454,22 +453,8 @@ impl Desktop {
                     .inner_margin(0),
             )
             .show(ui, |ui| {
-                if self.app.get_xtractor_setup_required() {
-                    ui.disable();
-                }
                 self.product_rail(ui);
             });
-        if self.app.get_xtractor_setup_required() {
-            egui::CentralPanel::default()
-                .frame(
-                    egui::Frame::new()
-                        .fill(self.colors(ui).page)
-                        .inner_margin(0),
-                )
-                .show(ui, |_| {});
-            self.xtractor_setup_dialog(&ctx);
-            return;
-        }
         egui::CentralPanel::default()
             .frame(
                 egui::Frame::new()

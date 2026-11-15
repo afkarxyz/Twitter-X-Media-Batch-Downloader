@@ -435,9 +435,7 @@ fn start_refetch(context: &Context, runner: crate::fetch::batch::Runner, keys: V
     if app.get_is_busy()
         || app.get_history_busy()
         || app.get_auth_check_busy()
-        || app.get_tool_update_busy()
-        || app.get_xtractor_busy()
-        || !app.get_library().job.is_empty()
+        || app.get_tool_update_busy()        || !app.get_library().job.is_empty()
     {
         return;
     }

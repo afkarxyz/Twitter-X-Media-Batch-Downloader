@@ -60,7 +60,7 @@ fn forms_keep_shared_sizes_across_pages_and_dialogs() {
         }
     }
     app.set_selected_tab(0);
-    for dialog in 0..5 {
+    for dialog in 0..4 {
         match dialog {
             0 => {
                 app.set_date_filter_enabled(true);
@@ -68,8 +68,7 @@ fn forms_keep_shared_sizes_across_pages_and_dialogs() {
             }
             1 => app.set_account_search_open(true),
             2 => app.set_account_labels_open(true),
-            3 => app.set_selected_media_index(42),
-            _ => app.set_xtractor_setup_required(true),
+            _ => app.set_selected_media_index(42),
         }
         h.run();
         check(&h);
@@ -77,7 +76,6 @@ fn forms_keep_shared_sizes_across_pages_and_dialogs() {
         app.set_account_search_open(false);
         app.set_account_labels_open(false);
         app.set_selected_media_index(-1);
-        app.set_xtractor_setup_required(false);
         h.run();
     }
 }

@@ -1,0 +1,20 @@
+[package]
+name = "xtask"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+description = "Release packaging tools for Twitter/X Media Batch Downloader."
+license = "GPL-3.0-only"
+publish = false
+
+[dependencies]
+anyhow = "1.0.104"
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+plist = "1.10.3"
+resvg = { version = "0.50.0", default-features = false, features = ["text", "raster-images"] }
+serde_json = "1.0.154"
+tempfile = "3.27.0"
+
+[dev-dependencies]
+hex = "0.4.3"
+sha2 = "0.11.1"

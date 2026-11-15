@@ -771,9 +771,7 @@ fn register_context(
             return;
         };
         if app.get_is_busy()
-            || app.get_auth_check_busy()
-            || app.get_xtractor_busy()
-            || app.get_tool_update_busy()
+            || app.get_auth_check_busy()            || app.get_tool_update_busy()
         {
             return;
         }

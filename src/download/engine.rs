@@ -151,7 +151,7 @@ impl BackendState {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Default)]
 pub struct ExtractionOptions {
     pub url: String,
     pub media_timeline: bool,
@@ -1212,10 +1212,6 @@ pub async fn extract(
     extraction_generation: i32,
     publish_results: bool,
 ) -> Result<ExtractionOutcome, String> {
-    let executable = tokio::select! {
-        result = crate::updates::xtractor::ensure_installed(Some(ui.clone())) => result?,
-        _ = wait_for_cancel(cancel.clone()) => return Err("Extraction cancelled.".into()),
-    };
     let is_continuation = options.previous_json.is_some();
     let previous_response = options
         .previous_json
@@ -1299,8 +1295,8 @@ pub async fn extract(
                     auth_token: token,
                     ..options.clone()
                 };
-                let (executable, cursor, cancel) = (&executable, &cursor, cancel.clone());
-                async move { run_xtractor_page(executable, &options, count, cursor, cancel).await }
+                let (cursor, cancel) = (&cursor, cancel.clone());
+                async move { run_xtractor_page(&options, count, cursor, cancel).await }
             })
             .await;
 
@@ -1490,7 +1486,6 @@ pub async fn extract(
 }
 
 pub(crate) async fn run_xtractor_page(
-    executable: &Path,
     options: &ExtractionOptions,
     count: usize,
     cursor: &str,
@@ -1503,7 +1498,7 @@ pub(crate) async fn run_xtractor_page(
         &options.retweets,
         cursor,
     )?;
-    crate::updates::worker::request(executable, options, &route, count, cancel)
+    crate::updates::worker::request(options, &route, count, cancel)
         .await
         .map(|page| crate::fetch::strategy::finish(page, &route))
 }
@@ -3240,16 +3235,6 @@ fn sanitize_filename(value: &str) -> String {
         .join(" ")
         .trim_matches(['_', ' '])
         .to_owned()
-}
-
-pub(crate) fn resolve_xtractor_path() -> Result<PathBuf, String> {
-    let directory =
-        app_data_dir().ok_or("Could not locate the application data folder for xtractor.")?;
-    let destination = directory.join(crate::platform::paths::XTRACTOR_BINARY);
-    if destination.is_file() {
-        return Ok(destination);
-    }
-    Err("Xtractor is not installed. Download it in Settings > General.".into())
 }
 
 async fn wait_for_cancel(cancel: Arc<AtomicBool>) {

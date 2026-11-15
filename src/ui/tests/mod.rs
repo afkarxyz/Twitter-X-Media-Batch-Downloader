@@ -12,7 +12,6 @@ mod library;
 mod preview;
 mod settings;
 mod support;
-mod xtractor_setup;
 
 #[test]
 fn window_icon_preserves_the_macos_bundle_and_other_desktops_keep_the_logo() {
