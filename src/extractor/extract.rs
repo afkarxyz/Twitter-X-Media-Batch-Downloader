@@ -208,6 +208,9 @@ fn filter(mut tweets: Vec<Value>, request: &Request) -> Vec<Value> {
             return false;
         }
         if let Some(media) = tweet["media"].as_array_mut() {
+            for (index, item) in media.iter_mut().enumerate() {
+                item["media_position"] = json!(index + 1);
+            }
             media.retain(|item| {
                 (!request.no_videos || item["type"] != "video")
                     && (request.media_type == "all" || item["type"] == request.media_type)
@@ -256,9 +259,9 @@ mod tests {
         assert!(classify("https://user:password@x.com/owner").is_err());
     }
     #[test]
-    fn filters_preserve_cursor_independent_media_and_repost_membership() {
+    fn media_position_survives_filtering_and_resets_per_tweet() {
         let tweets = vec![
-            json!({"tweet_id":"1","is_repost":false,"media":[{"type":"photo"},{"type":"video"}]}),
+            json!({"tweet_id":"1","is_repost":false,"media":[{"type":"video"},{"type":"photo"}]}),
             json!({"tweet_id":"2","is_repost":true,"media":[{"type":"photo"}]}),
             json!({"tweet_id":"3","media":[]}),
         ];
@@ -277,6 +280,8 @@ mod tests {
         };
         let filtered = filter(tweets, &request);
         assert_eq!(filtered.len(), 3);
+        assert_eq!(filtered[0]["media"][0]["media_position"], 2);
+        assert_eq!(filtered[1]["media"][0]["media_position"], 1);
         assert_eq!(filtered[0]["media"].as_array().unwrap().len(), 1);
     }
 }
