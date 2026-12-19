@@ -64,6 +64,7 @@ pub struct MediaCandidate {
     pub saved_sha256: String,
     pub integrity_error: String,
     pub media_index: usize,
+    pub media_position: usize,
     pub is_new: bool,
     pub gif_output_path: String,
 }
@@ -1581,11 +1582,12 @@ pub(crate) fn collect_media(response: &Value) -> Vec<MediaCandidate> {
                 ..Default::default()
             });
         }
-        for media in tweet
+        for (offset, media) in tweet
             .get("media")
             .and_then(Value::as_array)
             .into_iter()
             .flatten()
+            .enumerate()
         {
             let variants = video_variants(media);
             let image_variants = image_variants(media);
@@ -1646,6 +1648,10 @@ pub(crate) fn collect_media(response: &Value) -> Vec<MediaCandidate> {
                 status: "Ready".into(),
                 saved_path: String::new(),
                 media_index: candidates.len(),
+                media_position: media["media_position"]
+                    .as_u64()
+                    .filter(|&position| position > 0)
+                    .map_or(offset + 1, |position| position as usize),
                 is_new: false,
                 gif_output_path: String::new(),
                 ..Default::default()
@@ -3000,6 +3006,7 @@ fn render_filename_stem(template: &str, item: &MediaCandidate, index: usize) -> 
         .replace("{handle}", item.username.trim_start_matches('@'))
         .replace("{tweet_id}", &item.tweet_id)
         .replace("{index}", &(index + 1).to_string())
+        .replace("{media_position}", &item.media_position.max(1).to_string())
         .replace(
             "{type}",
             if item.media_type == "animated_gif" {
@@ -3652,6 +3659,21 @@ mod quality_tests {
 #[cfg(test)]
 mod post_filename_tests {
     use super::*;
+    #[test]
+    fn media_position_is_independent_of_download_index() {
+        let items = collect_media(&serde_json::json!({"tweets": [
+            {"tweet_id":"1","media":[{"thumbnail":"a.jpg","media_position":3}]},
+            {"tweet_id":"2","media":[{"thumbnail":"a.jpg"},{"thumbnail":"b.jpg"}]},
+            {"tweet_id":"3","media":[{"thumbnail":"c.jpg"}]}
+        ]}));
+        let names: Vec<_> = items
+            .iter()
+            .map(|item| render_filename_stem("{index}_{media_position}", item, item.media_index))
+            .collect();
+        assert_eq!(names, ["1_3", "2_2", "3_1"]);
+        assert_eq!(filename_preview("{media_position}"), "1.jpg");
+    }
+
     #[test]
     fn post_filename_tokens_preserve_download_date_and_sanitize_names() {
         let item = MediaCandidate {

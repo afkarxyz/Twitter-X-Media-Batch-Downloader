@@ -333,8 +333,8 @@ impl Desktop {
                 ui.vertical(|ui|{ui.set_width((ui.available_width()-108.0).max(100.0));let response=this.setting_input(ui,(if folder{"Folder name format"}else{"Downloaded media filename format"},default),&mut value, false);changed|=response.changed();field_id=Some(response.id);});
                 if this.setting_action(ui,"Reset",Some(Icon::Reset),2,Vec2::new(100.0, appearance::CONTROL_HEIGHT),true).clicked(){value=default.into();changed=true;}
             });
-            let rows:Vec<&[&str]>=if folder{vec![&["{handle}","{name}","{date}"]]}else{vec![&["{handle}","{tweet_id}","{index}","{type}","{date}"],&["{post_date}","{post_time}","{post_datetime}","{name}","{media_id}"]]};
-            for tokens in rows{ui.horizontal(|ui|{ui.spacing_mut().item_spacing.x=6.0;for token in tokens{
+            let rows:Vec<&[&str]>=if folder{vec![&["{handle}","{name}","{date}"]]}else{vec![&["{handle}","{tweet_id}","{index}","{type}","{date}","{name}"],&["{post_date}","{post_time}","{post_datetime}","{media_id}","{media_position}"]]};
+            for tokens in rows{ui.horizontal_wrapped(|ui|{ui.spacing_mut().item_spacing.x=6.0;for token in tokens{
                 if this.action_button(ui,token,ActionStyle{measure_regular:true,measure_bold:false,..ActionStyle::new(Vec2::new(0.0,appearance::CONTROL_HEIGHT))}).clicked(){value.push_str(token);changed=true;
                     if let Some(id)=field_id{let mut state=egui::text_edit::TextEditState::load(ui.ctx(),id).unwrap_or_default();state.cursor.set_char_range(Some(egui::text::CCursorRange::one(egui::text::CCursor::new(value.chars().count()))));state.store(ui.ctx(),id);ui.memory_mut(|m|m.request_focus(id));}
                 }
